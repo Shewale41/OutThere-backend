@@ -19,3 +19,5 @@ export const registerSchema = z.object({
     .string()
     .min(8, "Password must contain at least 8 characters"),
 }).strict();
+
+export type RegisterInput = z.infer<typeof registerSchema>;
