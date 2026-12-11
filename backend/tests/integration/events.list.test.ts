@@ -13,7 +13,9 @@ vi.mock("../../src/modules/events/events.service.js", () => ({
 }));
 
 vi.mock("jsonwebtoken", () => ({
-  verify: verifyMock,
+  default: {
+    verify: verifyMock,
+  },
 }));
 
 import eventsRouter from "../../src/modules/events/events.routes.js";

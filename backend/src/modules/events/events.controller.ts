@@ -1,7 +1,11 @@
 
 import type { RequestHandler } from "express";
 import type { CreateEventInput } from "./events.schema.js";
-import { createEvent as createEventService } from "./events.service.js";
+// import { createEvent as createEventService } from "./events.service.js";
+import {
+  createEvent as createEventService,
+  getUpcomingEvents as getUpcomingEventsService,
+} from "./events.service.js";
 
 export const createEvent: RequestHandler<
   {},
@@ -15,6 +19,19 @@ export const createEvent: RequestHandler<
       message: "Event created successfully",
       event,
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getUpcomingEvents: RequestHandler = async (
+  _req,
+  res,
+  next
+) => {
+  try {
+    const events = await getUpcomingEventsService();
+    res.status(200).json({ events });
   } catch (error) {
     next(error);
   }
