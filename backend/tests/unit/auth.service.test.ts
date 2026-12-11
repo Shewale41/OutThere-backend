@@ -96,3 +96,5 @@ describe("Auth Service - Registration", () => {
     );
   });
 });
+
+import type { RegisterInput } from "./auth.schema.js";
