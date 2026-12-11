@@ -11,6 +11,7 @@ import {
 import { validateQuery } from "../../shared/middleware/validate-query.middleware.js";
 import { searchEventsSchema } from "./events.schema.js";
 import { searchEvents } from "./events.controller.js";
+import { updateEvent } from "./events.controller.js";
 
 const router = Router();
 
@@ -29,6 +30,14 @@ router.post(
   authorize("ADMIN"),
   validate(createEventSchema),
   createEvent
+);
+
+router.put(
+  "/:id",
+  authenticate,
+  authorize("ADMIN"),
+  validate(createEventSchema),
+  updateEvent
 );
 
 export default router;

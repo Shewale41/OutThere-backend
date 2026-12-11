@@ -8,6 +8,7 @@ import {
   createEvent as createEventService,
   getUpcomingEvents as getUpcomingEventsService,
   searchEvents as searchEventsService,
+  updateEvent as updateEventService,
 } from "./events.service.js";
 
 export const createEvent: RequestHandler<
@@ -51,6 +52,23 @@ export const searchEvents: RequestHandler = async (
     const events = await searchEventsService(filters);
 
     res.status(200).json({ events });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateEvent: RequestHandler<
+  { id: string },
+  unknown,
+  CreateEventInput
+> = async (req, res, next) => {
+  try {
+    const event = await updateEventService(req.params.id, req.body);
+
+    res.status(200).json({
+      message: "Event updated successfully",
+      event,
+    });
   } catch (error) {
     next(error);
   }
