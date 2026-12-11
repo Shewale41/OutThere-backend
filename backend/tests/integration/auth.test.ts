@@ -1,15 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 import { AppError } from "../../src/shared/errors/app-error.js";
+import { loginUser } from "../../src/modules/auth/auth.service.js";
 
 vi.mock("../../src/modules/auth/auth.service.js", () => ({
   registerUser: vi.fn(),
+  loginUser: vi.fn(),
 }));
 
 import { registerUser } from "../../src/modules/auth/auth.service.js";
 import app from "../../src/app.js";
 
 const mockRegisterUser = vi.mocked(registerUser);
+const mockLoginUser = vi.mocked(loginUser);
 
 const safeUser = {
   id: "user-123",
@@ -100,6 +103,97 @@ describe("POST /api/auth/register", () => {
       .post("/api/auth/register")
       .send({
         name: "Gopal",
+        email: "gopal@example.com",
+        password: "password123",
+      });
+
+    expect(response.status).toBe(500);
+    expect(response.body).toEqual({
+      message: "Internal server error",
+    });
+  });
+});
+
+describe("POST /api/auth/login", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("logs in a user and returns 200", async () => {
+    mockLoginUser.mockResolvedValue({
+      token: "mock-jwt-token",
+      user: {
+        id: "user-123",
+        name: "Gopal",
+        email: "gopal@example.com",
+        role: "CUSTOMER",
+      },
+    });
+
+    const response = await request(app)
+      .post("/api/auth/login")
+      .send({
+        email: "GOPAL@EXAMPLE.COM",
+        password: "password123",
+      });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      message: "Login successful",
+      token: "mock-jwt-token",
+      user: {
+        id: "user-123",
+        name: "Gopal",
+        email: "gopal@example.com",
+        role: "CUSTOMER",
+      },
+    });
+
+    expect(mockLoginUser).toHaveBeenCalledWith({
+      email: "gopal@example.com",
+      password: "password123",
+    });
+  });
+
+  it("rejects invalid login data with 400", async () => {
+    const response = await request(app)
+      .post("/api/auth/login")
+      .send({
+        email: "invalid-email",
+        password: "",
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("Validation failed");
+    expect(mockLoginUser).not.toHaveBeenCalled();
+  });
+
+  it("returns 401 for invalid credentials", async () => {
+    mockLoginUser.mockRejectedValue(
+      new AppError("Invalid email or password", 401)
+    );
+
+    const response = await request(app)
+      .post("/api/auth/login")
+      .send({
+        email: "gopal@example.com",
+        password: "wrongpassword",
+      });
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({
+      message: "Invalid email or password",
+    });
+  });
+
+  it("returns 500 for unexpected errors", async () => {
+    mockLoginUser.mockRejectedValue(
+      new Error("Unexpected database error")
+    );
+
+    const response = await request(app)
+      .post("/api/auth/login")
+      .send({
         email: "gopal@example.com",
         password: "password123",
       });
