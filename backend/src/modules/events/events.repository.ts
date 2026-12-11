@@ -1,6 +1,7 @@
 
 import { pool } from "../../config/database.js";
 import type { CreateEventInput } from "./events.schema.js";
+import type { SearchEventsInput } from "./events.schema.js";
 
 export interface Event {
   id: string;
@@ -79,6 +80,74 @@ export async function findUpcomingEvents(): Promise<Event[]> {
   `;
 
   const result = await pool.query<Event>(query);
+
+  return result.rows;
+}
+
+export async function searchEvents(
+  filters: SearchEventsInput
+): Promise<Event[]> {
+  const conditions: string[] = [
+    "event_date > NOW()",
+    "deleted_at IS NULL",
+  ];
+
+  const values: unknown[] = [];
+
+  if (filters.name) {
+    values.push(`%${filters.name}%`);
+    conditions.push(`name ILIKE $${values.length}`);
+  }
+
+  if (filters.venue) {
+    values.push(`%${filters.venue}%`);
+    conditions.push(`venue ILIKE $${values.length}`);
+  }
+
+  if (filters.category) {
+    values.push(`%${filters.category}%`);
+    conditions.push(`category ILIKE $${values.length}`);
+  }
+
+  if (filters.dateFrom) {
+    values.push(filters.dateFrom);
+    conditions.push(`event_date >= $${values.length}`);
+  }
+
+  if (filters.dateTo) {
+    values.push(filters.dateTo);
+    conditions.push(`event_date <= $${values.length}`);
+  }
+
+  if (filters.minPrice !== undefined) {
+    values.push(filters.minPrice);
+    conditions.push(`ticket_price >= $${values.length}`);
+  }
+
+  if (filters.maxPrice !== undefined) {
+    values.push(filters.maxPrice);
+    conditions.push(`ticket_price <= $${values.length}`);
+  }
+
+  const query = `
+    SELECT
+      id,
+      event_code AS "eventCode",
+      name,
+      venue,
+      category,
+      event_date AS "eventDate",
+      ticket_price AS "ticketPrice",
+      total_seats AS "totalSeats",
+      available_seats AS "availableSeats",
+      created_at AS "createdAt",
+      updated_at AS "updatedAt"
+    FROM events
+    WHERE ${conditions.join(" AND ")}
+    ORDER BY event_date ASC
+  `;
+
+  const result = await pool.query<Event>(query, values);
 
   return result.rows;
 }
