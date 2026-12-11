@@ -42,3 +42,35 @@ export async function createUser(
 
   return result.rows[0]!;
 }
+
+export interface UserWithPassword {
+  id: string;
+  name: string;
+  email: string;
+  password_hash: string;
+  role: string;
+  created_at: Date;
+  updated_at: Date;
+}
+
+export async function findUserByEmail(
+  email: string
+): Promise<UserWithPassword | null> {
+  const query = `
+    SELECT
+      id,
+      name,
+      email,
+      password_hash,
+      role,
+      created_at,
+      updated_at
+    FROM users
+    WHERE LOWER(email) = LOWER($1)
+    LIMIT 1
+  `;
+
+  const result = await pool.query<UserWithPassword>(query, [email]);
+
+  return result.rows[0] ?? null;
+}

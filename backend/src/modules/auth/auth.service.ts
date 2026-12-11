@@ -4,6 +4,11 @@ import {
   createUser,
   type SafeUser,
 } from "./auth.repository.js";
+import jwt from "jsonwebtoken";
+import { env } from "../../config/env.js";
+import { findUserByEmail } from "./auth.repository.js";
+import type { LoginInput } from "./auth.schema.js";
+
 
 type RegisterInput = {
   name: string;
@@ -44,4 +49,42 @@ export async function registerUser(
 
     throw error;
   }
+}
+
+export async function loginUser(input: LoginInput) {
+  const user = await findUserByEmail(input.email);
+
+  if (!user) {
+    throw new AppError("Invalid email or password", 401);
+  }
+
+  const isPasswordValid = await bcrypt.compare(
+    input.password,
+    user.password_hash
+  );
+
+  if (!isPasswordValid) {
+    throw new AppError("Invalid email or password", 401);
+  }
+
+  const token = jwt.sign(
+    {
+      sub: user.id,
+      role: user.role,
+    },
+    env.JWT_SECRET,
+    {
+      expiresIn: "1h",
+    }
+  );
+
+  return {
+    token,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    },
+  };
 }
