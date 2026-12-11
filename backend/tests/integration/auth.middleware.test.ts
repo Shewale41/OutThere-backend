@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import request from "supertest";
+import { errorMiddleware } from "../../src/shared/errors/error.middleware.js";
 
 const { verifyMock } = vi.hoisted(() => ({
   verifyMock: vi.fn(),
@@ -28,6 +29,8 @@ app.get("/protected", authenticate, (req, res) => {
     user: authenticatedRequest.user,
   });
 });
+
+app.use(errorMiddleware);
 
 describe("authenticate middleware", () => {
   beforeEach(() => {
