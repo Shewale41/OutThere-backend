@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import express from "express";
 import request from "supertest";
+import { AppError } from "../../src/shared/errors/app-error.js";
 
 const { createEventMock, verifyMock } = vi.hoisted(() => ({
   createEventMock: vi.fn(),
@@ -18,7 +19,10 @@ vi.mock("jsonwebtoken", () => ({
   },
 }));
 
-import { authenticate, authorize } from "../../src/modules/auth/auth.middleware.js";
+import {
+  authenticate,
+  authorize,
+} from "../../src/modules/auth/auth.middleware.js";
 import { validate } from "../../src/shared/middleware/validate.middleware.js";
 import { createEventSchema } from "../../src/modules/events/events.schema.js";
 import { errorMiddleware } from "../../src/shared/errors/error.middleware.js";
@@ -119,9 +123,9 @@ describe("POST /api/events", () => {
       role: "ADMIN",
     });
 
-    const duplicateError = Object.assign(
-      new Error("Event code already exists"),
-      { statusCode: 409 }
+    const duplicateError = new AppError(
+      "Event code already exists",
+      409
     );
 
     createEventMock.mockRejectedValueOnce(duplicateError);
@@ -132,6 +136,7 @@ describe("POST /api/events", () => {
       .send(validEvent);
 
     expect(response.status).toBe(409);
+    expect(response.body.message).toBe("Event code already exists");
   });
 
   it("should return 500 for unexpected service errors", async () => {
@@ -150,5 +155,6 @@ describe("POST /api/events", () => {
       .send(validEvent);
 
     expect(response.status).toBe(500);
+    expect(response.body.message).toBe("Internal server error");
   });
 });

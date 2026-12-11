@@ -9,6 +9,8 @@ import { errorMiddleware } from "./shared/errors/error.middleware.js";
 import { env } from "./config/env.js";
 import { pool } from "./config/database.js";
 
+import eventsRouter from "./modules/events/events.routes.js";
+
 export const app = express();
 
 app.use(helmet());
@@ -47,6 +49,8 @@ app.get("/api/ready", async (_req, res) => {
 });
 
 app.use("/api/auth", authRouter);
+
+app.use("/api/events", eventsRouter);
 
 app.use(errorMiddleware);
 
