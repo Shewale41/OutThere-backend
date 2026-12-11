@@ -9,6 +9,7 @@ import {
   getUpcomingEvents as getUpcomingEventsService,
   searchEvents as searchEventsService,
   updateEvent as updateEventService,
+  deleteEvent as deleteEventService,
 } from "./events.service.js";
 
 export const createEvent: RequestHandler<
@@ -68,6 +69,22 @@ export const updateEvent: RequestHandler<
     res.status(200).json({
       message: "Event updated successfully",
       event,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const deleteEvent: RequestHandler<{ id: string }> = async (
+  req,
+  res,
+  next
+) => {
+  try {
+    await deleteEventService(req.params.id);
+
+    res.status(200).json({
+      message: "Event deleted successfully",
     });
   } catch (error) {
     next(error);

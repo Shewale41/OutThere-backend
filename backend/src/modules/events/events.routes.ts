@@ -12,6 +12,7 @@ import { validateQuery } from "../../shared/middleware/validate-query.middleware
 import { searchEventsSchema } from "./events.schema.js";
 import { searchEvents } from "./events.controller.js";
 import { updateEvent } from "./events.controller.js";
+import { deleteEvent } from "./events.service.js";
 
 const router = Router();
 
@@ -38,6 +39,13 @@ router.put(
   authorize("ADMIN"),
   validate(createEventSchema),
   updateEvent
+);
+
+router.delete(
+  "/:id",
+  authenticate,
+  authorize("ADMIN"),
+  deleteEvent
 );
 
 export default router;

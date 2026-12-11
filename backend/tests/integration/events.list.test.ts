@@ -10,6 +10,7 @@ const { getUpcomingEventsMock, verifyMock } = vi.hoisted(() => ({
 vi.mock("../../src/modules/events/events.service.js", () => ({
   createEvent: vi.fn(),
   getUpcomingEvents: getUpcomingEventsMock,
+   deleteEvent: vi.fn(),
 }));
 
 vi.mock("jsonwebtoken", () => ({

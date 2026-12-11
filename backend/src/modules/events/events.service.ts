@@ -5,7 +5,9 @@ import {
   findUpcomingEvents as findUpcomingEventsRepository,
   searchEvents as searchEventsRepository,
   updateEvent as updateEventRepository,
+  deleteEvent as deleteEventRepository,
 } from "./events.repository.js";
+
 import type {
   CreateEventInput,
   SearchEventsInput,
@@ -72,5 +74,13 @@ export async function updateEvent(
     }
 
     throw error;
+  }
+}
+
+export async function deleteEvent(id: string): Promise<void> {
+  const deleted = await deleteEventRepository(id);
+
+  if (!deleted) {
+    throw new AppError("Event not found", 404);
   }
 }

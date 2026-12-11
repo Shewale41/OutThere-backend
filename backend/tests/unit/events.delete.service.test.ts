@@ -27,7 +27,7 @@ describe("deleteEvent service", () => {
     const result = await deleteEvent(eventId);
 
     expect(deleteEventMock).toHaveBeenCalledWith(eventId);
-    expect(result).toBe(true);
+    expect(result).toBeUndefined();
   });
 
   it("should throw 404 when the event does not exist", async () => {

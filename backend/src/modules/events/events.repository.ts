@@ -197,3 +197,19 @@ export async function updateEvent(
 
   return result.rows[0] ?? null;
 }
+
+export async function deleteEvent(id: string): Promise<boolean> {
+  const query = `
+    UPDATE events
+    SET
+      deleted_at = NOW(),
+      updated_at = NOW()
+    WHERE id = $1
+      AND deleted_at IS NULL
+    RETURNING id
+  `;
+
+  const result = await pool.query(query, [id]);
+
+  return result.rowCount !== null && result.rowCount > 0;
+}

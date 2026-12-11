@@ -13,6 +13,7 @@ vi.mock("../../src/modules/events/events.service.js", () => ({
   getUpcomingEvents: vi.fn(),
   searchEvents: vi.fn(),
   updateEvent: updateEventMock,
+  deleteEvent: vi.fn(),
 }));
 
 vi.mock("jsonwebtoken", () => ({

@@ -11,6 +11,8 @@ vi.mock("../../src/modules/events/events.service.js", () => ({
   createEvent: vi.fn(),
   getUpcomingEvents: vi.fn(),
   searchEvents: searchEventsMock,
+  updateEvent: vi.fn(),
+  deleteEvent: vi.fn(),
 }));
 
 vi.mock("jsonwebtoken", () => ({
