@@ -8,10 +8,20 @@ import {
   createEvent,
   getUpcomingEvents,
 } from "./events.controller.js";
+import { validateQuery } from "../../shared/middleware/validate-query.middleware.js";
+import { searchEventsSchema } from "./events.schema.js";
+import { searchEvents } from "./events.controller.js";
 
 const router = Router();
 
 router.get("/", authenticate, getUpcomingEvents);
+
+router.get(
+  "/search",
+  authenticate,
+  validateQuery(searchEventsSchema),
+  searchEvents
+);
 
 router.post(
   "/",

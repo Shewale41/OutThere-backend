@@ -2,9 +2,12 @@
 import type { RequestHandler } from "express";
 import type { CreateEventInput } from "./events.schema.js";
 // import { createEvent as createEventService } from "./events.service.js";
+import type { SearchEventsInput } from "./events.schema.js";
+
 import {
   createEvent as createEventService,
   getUpcomingEvents as getUpcomingEventsService,
+  searchEvents as searchEventsService,
 } from "./events.service.js";
 
 export const createEvent: RequestHandler<
@@ -31,6 +34,22 @@ export const getUpcomingEvents: RequestHandler = async (
 ) => {
   try {
     const events = await getUpcomingEventsService();
+    res.status(200).json({ events });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const searchEvents: RequestHandler = async (
+  _req,
+  res,
+  next
+) => {
+  try {
+    const filters = res.locals.validatedQuery as SearchEventsInput;
+
+    const events = await searchEventsService(filters);
+
     res.status(200).json({ events });
   } catch (error) {
     next(error);
