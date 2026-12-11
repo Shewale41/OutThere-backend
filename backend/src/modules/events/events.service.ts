@@ -1,9 +1,14 @@
 
-import type { CreateEventInput } from "./events.schema.js";
+// import type { CreateEventInput } from "./events.schema.js";
 import {
   createEvent as createEventRepository,
   findUpcomingEvents as findUpcomingEventsRepository,
+  searchEvents as searchEventsRepository,
 } from "./events.repository.js";
+import type {
+  CreateEventInput,
+  SearchEventsInput,
+} from "./events.schema.js";
 import { AppError } from "../../shared/errors/app-error.js";
 
 export async function createEvent(input: CreateEventInput) {
@@ -25,4 +30,8 @@ export async function createEvent(input: CreateEventInput) {
 
 export async function getUpcomingEvents() {
   return findUpcomingEventsRepository();
+}
+
+export async function searchEvents(filters: SearchEventsInput) {
+  return searchEventsRepository(filters);
 }
