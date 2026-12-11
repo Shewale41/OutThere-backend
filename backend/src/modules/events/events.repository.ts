@@ -151,3 +151,49 @@ export async function searchEvents(
 
   return result.rows;
 }
+
+export async function updateEvent(
+  id: string,
+  input: CreateEventInput
+): Promise<Event | null> {
+  const query = `
+    UPDATE events
+    SET
+      event_code = $1,
+      name = $2,
+      venue = $3,
+      category = $4,
+      event_date = $5,
+      ticket_price = $6,
+      total_seats = $7,
+      available_seats = available_seats + ($7 - total_seats),
+      updated_at = NOW()
+    WHERE id = $8
+      AND deleted_at IS NULL
+    RETURNING
+      id,
+      event_code AS "eventCode",
+      name,
+      venue,
+      category,
+      event_date AS "eventDate",
+      ticket_price AS "ticketPrice",
+      total_seats AS "totalSeats",
+      available_seats AS "availableSeats",
+      created_at AS "createdAt",
+      updated_at AS "updatedAt"
+  `;
+
+  const result = await pool.query<Event>(query, [
+    input.eventCode,
+    input.name,
+    input.venue,
+    input.category,
+    input.eventDate,
+    input.ticketPrice,
+    input.totalSeats,
+    id,
+  ]);
+
+  return result.rows[0] ?? null;
+}
