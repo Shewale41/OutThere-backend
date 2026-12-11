@@ -51,7 +51,9 @@ export async function registerUser(
   }
 }
 
-export async function loginUser(input: LoginInput) {
+export async function loginUser(
+  input: LoginInput
+): Promise<LoginResult> {
   const user = await findUserByEmail(input.email);
 
   if (!user) {
@@ -88,3 +90,14 @@ export async function loginUser(input: LoginInput) {
     },
   };
 }
+
+export type LoginResult = {
+  token: string;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+  };
+};
+
