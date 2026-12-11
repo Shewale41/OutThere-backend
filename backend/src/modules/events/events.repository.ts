@@ -57,3 +57,28 @@ export async function createEvent(
 
   return result.rows[0]!;
 }
+
+export async function findUpcomingEvents(): Promise<Event[]> {
+  const query = `
+    SELECT
+      id,
+      event_code AS "eventCode",
+      name,
+      venue,
+      category,
+      event_date AS "eventDate",
+      ticket_price AS "ticketPrice",
+      total_seats AS "totalSeats",
+      available_seats AS "availableSeats",
+      created_at AS "createdAt",
+      updated_at AS "updatedAt"
+    FROM events
+    WHERE event_date > NOW()
+      AND deleted_at IS NULL
+    ORDER BY event_date ASC
+  `;
+
+  const result = await pool.query<Event>(query);
+
+  return result.rows;
+}

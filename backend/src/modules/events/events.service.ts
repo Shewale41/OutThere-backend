@@ -1,6 +1,9 @@
 
 import type { CreateEventInput } from "./events.schema.js";
-import { createEvent as createEventRepository } from "./events.repository.js";
+import {
+  createEvent as createEventRepository,
+  findUpcomingEvents as findUpcomingEventsRepository,
+} from "./events.repository.js";
 import { AppError } from "../../shared/errors/app-error.js";
 
 export async function createEvent(input: CreateEventInput) {
@@ -18,4 +21,8 @@ export async function createEvent(input: CreateEventInput) {
 
     throw error;
   }
+}
+
+export async function getUpcomingEvents() {
+  return findUpcomingEventsRepository();
 }
