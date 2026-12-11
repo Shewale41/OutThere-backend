@@ -62,3 +62,11 @@ export const authenticate: RequestHandler = (req, res, next) => {
     );
   }
 };
+
+export const authorize = (
+  ..._allowedRoles: Express.User["role"][]
+): RequestHandler => {
+  return (_req, _res, next) => {
+    next();
+  };
+};
