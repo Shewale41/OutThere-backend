@@ -1,14 +1,9 @@
-
 import bcrypt from "bcryptjs";
-
 import { AppError } from "../../shared/errors/app-error.js";
-
 import {
   createUser,
   type SafeUser,
 } from "./auth.repository.js";
-
-import type { registerSchema } from "./auth.schema.js";
 
 type RegisterInput = {
   name: string;
