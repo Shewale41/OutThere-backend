@@ -1,8 +1,9 @@
 import type { Request, Response, NextFunction } from "express";
 import { registerUser } from "./auth.service.js";
+import type { RegisterInput } from "./auth.schema.js";
 
 export async function register(
-  req: Request,
+  req: Request<{}, unknown, RegisterInput>,
   res: Response,
   next: NextFunction
 ): Promise<void> {
