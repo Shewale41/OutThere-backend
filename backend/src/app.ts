@@ -3,6 +3,9 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 
+import authRouter from "./modules/auth/auth.routes.js";
+import { errorMiddleware } from "./shared/errors/error.middleware.js";
+
 import { env } from "./config/env.js";
 import { pool } from "./config/database.js";
 
@@ -42,3 +45,9 @@ app.get("/api/ready", async (_req, res) => {
     });
   }
 });
+
+app.use("/api/auth", authRouter);
+
+app.use(errorMiddleware);
+
+export default app;
