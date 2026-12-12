@@ -395,8 +395,8 @@ Production environment variables are configured through the Render dashboard rat
 
 The frontend is deployed separately on Vercel and communicates with the backend through its production API URL.
 
-- Frontend: [Live Application](ADD_FRONTEND_URL)
-- Backend: [Render API](ADD_RENDER_BACKEND_URL)
+- Frontend: [Live Application](https://out-there-bhtk.vercel.app/)
+- Backend: [Render API](https://outthere-be.onrender.com/)
 
 ---
 
@@ -437,6 +437,16 @@ The files are preserved in their original exported format, without summarisation
 
 ---
 
+### AI Conversation References
+
+The following conversations document the AI-assisted development process.
+
+| Tool | Conversation | Purpose |
+|---|---|---|
+| ChatGPT | [Development Conversation](https://chatgpt.com/share/6b1d43b6-8a30-83e8-8744-82ff3914a305) | Architecture discussions, TDD guidance, debugging, database design and technical explanations |
+| OpenAI Codex | [Implementation Conversation](https://chatgpt.com/s/cx_6b1d43d453348191a46ec83cd0400a30) | Code implementation assistance, frontend development and selected refactoring tasks |
+
+
 ## Development Approach
 
 The backend was developed incrementally using Test-Driven Development.
@@ -466,14 +476,6 @@ Potential improvements beyond the current implementation include:
 
 ---
 
-### AI Conversation References
-
-The following conversations document the AI-assisted development process.
-
-| Tool | Conversation | Purpose |
-|---|---|---|
-| ChatGPT | [Development Conversation](https://chatgpt.com/share/6b1d43b6-8a30-83e8-8744-82ff3914a305) | Architecture discussions, TDD guidance, debugging, database design and technical explanations |
-| OpenAI Codex | [Implementation Conversation](https://chatgpt.com/s/cx_6b1d43d453348191a46ec83cd0400a30) | Code implementation assistance, frontend development and selected refactoring tasks |
 
 
 
