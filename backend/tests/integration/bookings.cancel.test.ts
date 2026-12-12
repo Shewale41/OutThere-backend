@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AppError } from "../../src/shared/errors/app-error.js";
 import express from "express";
 import request from "supertest";
 
@@ -74,10 +75,9 @@ describe("POST /api/bookings/:id/cancel", () => {
   });
 
   it("should return 404 when the booking does not exist or belongs to another user", async () => {
-    cancelBookingMock.mockRejectedValueOnce({
-      statusCode: 404,
-      message: "Booking not found",
-    });
+    cancelBookingMock.mockRejectedValueOnce(
+  new AppError("Booking not found", 404)
+);
 
     const response = await request(app)
       .post("/api/bookings/booking-1/cancel")
@@ -87,10 +87,9 @@ describe("POST /api/bookings/:id/cancel", () => {
   });
 
   it("should return 409 when the booking cannot be cancelled", async () => {
-    cancelBookingMock.mockRejectedValueOnce({
-      statusCode: 409,
-      message: "Booking is already cancelled",
-    });
+    cancelBookingMock.mockRejectedValueOnce(
+  new AppError("Booking is already cancelled", 409)
+);
 
     const response = await request(app)
       .post("/api/bookings/booking-1/cancel")
