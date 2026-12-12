@@ -52,12 +52,30 @@ describe("GET /api/events/search", () => {
     ]);
   });
 
-  it("should reject requests without authentication", async () => {
-    const response = await request(app).get("/api/events/search");
+  it("should allow unauthenticated users to search events", async () => {
+  const response = await request(app)
+    .get("/api/events/search")
+    .query({
+      name: "Tech",
+      venue: "Pune",
+      category: "Conference",
+      minPrice: "100",
+      maxPrice: "1000",
+    });
 
-    expect(response.status).toBe(401);
-    expect(searchEventsMock).not.toHaveBeenCalled();
+  expect(response.status).toBe(200);
+  expect(response.body.events).toHaveLength(1);
+  expect(response.body.events[0].eventCode).toBe("EVT001");
+  expect(response.body.events[0].imageUrl).toBeNull();
+
+  expect(searchEventsMock).toHaveBeenCalledWith({
+    name: "Tech",
+    venue: "Pune",
+    category: "Conference",
+    minPrice: 100,
+    maxPrice: 1000,
   });
+});
 
   it("should return matching events for an authenticated user", async () => {
     const response = await request(app)
