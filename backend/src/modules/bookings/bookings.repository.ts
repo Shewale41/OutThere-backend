@@ -98,7 +98,7 @@ export async function createBooking(
           $2,
           $3,
           $4,
-          $4 * $3,
+        $3::INTEGER * $4::NUMERIC,
           'CONFIRMED'
         )
         RETURNING
