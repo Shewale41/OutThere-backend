@@ -11,6 +11,7 @@ import { pool } from "./config/database.js";
 
 import eventsRouter from "./modules/events/events.routes.js";
 import bookingsRouter from "./modules/bookings/bookings.routes.js";
+import bookingManagementRouter from "./modules/bookings/booking-management.routes.js";
 
 export const app = express();
 
@@ -55,6 +56,8 @@ app.use("/api/auth", authRouter);
 app.use("/api/events", eventsRouter);
 
 app.use("/api/events", bookingsRouter);
+
+app.use("/api/bookings", bookingManagementRouter);
 
 app.use(errorMiddleware);
 
