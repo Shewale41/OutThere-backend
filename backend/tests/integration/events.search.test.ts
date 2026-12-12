@@ -47,6 +47,7 @@ describe("GET /api/events/search", () => {
         category: "Conference",
         ticketPrice: "500.00",
         availableSeats: 80,
+        imageUrl: null,
       },
     ]);
   });
@@ -73,6 +74,7 @@ describe("GET /api/events/search", () => {
     expect(response.status).toBe(200);
     expect(response.body.events).toHaveLength(1);
     expect(response.body.events[0].eventCode).toBe("EVT001");
+    expect(response.body.events[0].imageUrl).toBeNull();
 
     expect(searchEventsMock).toHaveBeenCalledWith({
       name: "Tech",

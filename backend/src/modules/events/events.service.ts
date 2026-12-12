@@ -11,6 +11,7 @@ import {
 import type {
   CreateEventInput,
   SearchEventsInput,
+  UpdateEventInput,
 } from "./events.schema.js";
 import { AppError } from "../../shared/errors/app-error.js";
 
@@ -41,7 +42,7 @@ export async function searchEvents(filters: SearchEventsInput) {
 
 export async function updateEvent(
   id: string,
-  input: CreateEventInput
+  input: UpdateEventInput
 ) {
   try {
     const event = await updateEventRepository(id, input);

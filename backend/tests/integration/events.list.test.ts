@@ -47,6 +47,7 @@ describe("GET /api/events", () => {
         ticketPrice: "500.00",
         totalSeats: 100,
         availableSeats: 100,
+        imageUrl: null,
         createdAt: new Date(),
         updatedAt: new Date(),
       },
@@ -68,6 +69,7 @@ describe("GET /api/events", () => {
     expect(response.status).toBe(200);
     expect(response.body.events).toHaveLength(1);
     expect(response.body.events[0].eventCode).toBe("EVT001");
+    expect(response.body.events[0].imageUrl).toBeNull();
     expect(getUpcomingEventsMock).toHaveBeenCalledOnce();
   });
 

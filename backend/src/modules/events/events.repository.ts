@@ -1,7 +1,6 @@
 
 import { pool } from "../../config/database.js";
-import type { CreateEventInput } from "./events.schema.js";
-import type { SearchEventsInput } from "./events.schema.js";
+import type { CreateEventInput, SearchEventsInput, UpdateEventInput } from "./events.schema.js";
 
 export interface Event {
   id: string;
@@ -13,6 +12,7 @@ export interface Event {
   ticketPrice: string;
   totalSeats: number;
   availableSeats: number;
+  imageUrl: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -29,9 +29,10 @@ export async function createEvent(
       event_date,
       ticket_price,
       total_seats,
-      available_seats
+      available_seats,
+      image_url
     )
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $7)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $7, $8)
     RETURNING
       id,
       event_code AS "eventCode",
@@ -42,6 +43,7 @@ export async function createEvent(
       ticket_price AS "ticketPrice",
       total_seats AS "totalSeats",
       available_seats AS "availableSeats",
+      image_url AS "imageUrl",
       created_at AS "createdAt",
       updated_at AS "updatedAt"
   `;
@@ -54,6 +56,7 @@ export async function createEvent(
     input.eventDate,
     input.ticketPrice,
     input.totalSeats,
+    input.imageUrl ?? null,
   ]);
 
   return result.rows[0]!;
@@ -71,6 +74,7 @@ export async function findUpcomingEvents(): Promise<Event[]> {
       ticket_price AS "ticketPrice",
       total_seats AS "totalSeats",
       available_seats AS "availableSeats",
+      image_url AS "imageUrl",
       created_at AS "createdAt",
       updated_at AS "updatedAt"
     FROM events
@@ -140,6 +144,7 @@ export async function searchEvents(
       ticket_price AS "ticketPrice",
       total_seats AS "totalSeats",
       available_seats AS "availableSeats",
+      image_url AS "imageUrl",
       created_at AS "createdAt",
       updated_at AS "updatedAt"
     FROM events
@@ -154,7 +159,7 @@ export async function searchEvents(
 
 export async function updateEvent(
   id: string,
-  input: CreateEventInput
+  input: UpdateEventInput
 ): Promise<Event | null> {
   const query = `
     UPDATE events
@@ -167,8 +172,9 @@ export async function updateEvent(
       ticket_price = $6,
       total_seats = $7,
       available_seats = available_seats + ($7 - total_seats),
+      image_url = CASE WHEN $8 THEN $9 ELSE image_url END,
       updated_at = NOW()
-    WHERE id = $8
+    WHERE id = $10
       AND deleted_at IS NULL
     RETURNING
       id,
@@ -180,6 +186,7 @@ export async function updateEvent(
       ticket_price AS "ticketPrice",
       total_seats AS "totalSeats",
       available_seats AS "availableSeats",
+      image_url AS "imageUrl",
       created_at AS "createdAt",
       updated_at AS "updatedAt"
   `;
@@ -192,6 +199,8 @@ export async function updateEvent(
     input.eventDate,
     input.ticketPrice,
     input.totalSeats,
+    input.imageUrl !== undefined,
+    input.imageUrl ?? null,
     id,
   ]);
 

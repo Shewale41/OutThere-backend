@@ -42,6 +42,7 @@ describe("POST /api/events", () => {
   const createdEvent = {
     id: "event-123",
     ...validEvent,
+    imageUrl: null,
     availableSeats: 500,
   };
 
@@ -60,6 +61,7 @@ describe("POST /api/events", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    createEventMock.mockReset();
   });
 
   it("should return 401 when no token is provided", async () => {
@@ -99,7 +101,30 @@ describe("POST /api/events", () => {
 
     expect(response.status).toBe(201);
     expect(response.body.event.id).toBe("event-123");
+    expect(response.body.event.imageUrl).toBeNull();
     expect(createEventMock).toHaveBeenCalledWith(validEvent);
+  });
+
+  it("should create an event with an image URL", async () => {
+    verifyMock.mockReturnValue({ sub: "admin-123", role: "ADMIN" });
+    const eventWithImage = {
+      ...validEvent,
+      imageUrl: "https://example.com/event.jpg",
+    };
+    createEventMock.mockResolvedValueOnce({
+      id: "event-123",
+      ...eventWithImage,
+      availableSeats: 500,
+    });
+
+    const response = await request(app)
+      .post("/api/events")
+      .set("Authorization", "Bearer admin-token")
+      .send(eventWithImage);
+
+    expect(response.status).toBe(201);
+    expect(response.body.event.imageUrl).toBe(eventWithImage.imageUrl);
+    expect(createEventMock).toHaveBeenCalledWith(eventWithImage);
   });
 
   it("should reject invalid event data", async () => {

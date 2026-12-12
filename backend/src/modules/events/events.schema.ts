@@ -12,9 +12,18 @@ export const createEventSchema = z.object({
   ticketPrice: z.number().min(0).max(9999999999.99),
 
   totalSeats: z.number().int().positive(),
+  imageUrl: z.string().url().optional(),
 }).strict();
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
+
+export const updateEventSchema = createEventSchema
+  .extend({
+    imageUrl: z.string().url().nullable().optional(),
+  })
+  .strict();
+
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 
 export const searchEventsSchema = z
   .object({

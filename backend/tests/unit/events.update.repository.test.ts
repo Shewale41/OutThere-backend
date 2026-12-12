@@ -42,7 +42,7 @@ describe("updateEvent repository", () => {
 
     expect(query).toContain("available_seats = available_seats + ($7 - total_seats)");
     expect(query).toContain("AND deleted_at IS NULL");
-    expect(query).toContain("WHERE id = $8");
+    expect(query).toContain("WHERE id = $10");
 
     expect(values).toEqual([
       input.eventCode,
@@ -52,8 +52,48 @@ describe("updateEvent repository", () => {
       input.eventDate,
       input.ticketPrice,
       input.totalSeats,
+      false,
+      null,
       eventId,
     ]);
+  });
+
+  it("should set a provided image URL and return it", async () => {
+    const imageUrl = "https://example.com/event.jpg";
+    queryMock.mockResolvedValue({ rows: [{ id: eventId, ...input, imageUrl }] });
+
+    const result = await updateEvent(eventId, { ...input, imageUrl });
+    const [query, values] = queryMock.mock.calls[0] as [string, unknown[]];
+
+    expect(query).toContain('image_url AS "imageUrl"');
+    expect(query).toContain("image_url = CASE WHEN $8");
+    expect(values).toEqual([
+      input.eventCode, input.name, input.venue, input.category,
+      input.eventDate, input.ticketPrice, input.totalSeats,
+      true, imageUrl, eventId,
+    ]);
+    expect(result?.imageUrl).toBe(imageUrl);
+    expect(query).toContain("available_seats = available_seats + ($7 - total_seats)");
+  });
+
+  it("should preserve the image when imageUrl is omitted", async () => {
+    queryMock.mockResolvedValue({ rows: [{ id: eventId, ...input, imageUrl: "https://example.com/existing.jpg" }] });
+
+    await updateEvent(eventId, input);
+    const [, values] = queryMock.mock.calls[0] as [string, unknown[]];
+
+    expect(values[7]).toBe(false);
+    expect(values[8]).toBeNull();
+  });
+
+  it("should clear the image when imageUrl is explicitly null", async () => {
+    queryMock.mockResolvedValue({ rows: [{ id: eventId, ...input, imageUrl: null }] });
+
+    await updateEvent(eventId, { ...input, imageUrl: null });
+    const [, values] = queryMock.mock.calls[0] as [string, unknown[]];
+
+    expect(values[7]).toBe(true);
+    expect(values[8]).toBeNull();
   });
 
   it("should return null when the event does not exist", async () => {

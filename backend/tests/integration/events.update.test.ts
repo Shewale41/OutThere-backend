@@ -45,6 +45,7 @@ const eventInput = {
 describe("PUT /api/events/:id", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    updateEventMock.mockReset();
 
     verifyMock.mockReturnValue({
       sub: "admin-id",
@@ -91,6 +92,39 @@ describe("PUT /api/events/:id", () => {
     expect(response.body.message).toBe("Event updated successfully");
     expect(response.body.event.id).toBe(eventId);
     expect(updateEventMock).toHaveBeenCalledWith(eventId, eventInput);
+  });
+
+  it("should accept and return an image URL", async () => {
+    const inputWithImage = {
+      ...eventInput,
+      imageUrl: "https://example.com/event.jpg",
+    };
+    updateEventMock.mockResolvedValueOnce({
+      id: eventId,
+      ...inputWithImage,
+    });
+
+    const response = await request(app)
+      .put(`/api/events/${eventId}`)
+      .set("Authorization", "Bearer valid-token")
+      .send(inputWithImage);
+
+    expect(response.status).toBe(200);
+    expect(response.body.event.imageUrl).toBe(inputWithImage.imageUrl);
+    expect(updateEventMock).toHaveBeenCalledWith(eventId, inputWithImage);
+  });
+
+  it("should accept null to clear an image URL", async () => {
+    const response = await request(app)
+      .put(`/api/events/${eventId}`)
+      .set("Authorization", "Bearer valid-token")
+      .send({ ...eventInput, imageUrl: null });
+
+    expect(response.status).toBe(200);
+    expect(updateEventMock).toHaveBeenCalledWith(eventId, {
+      ...eventInput,
+      imageUrl: null,
+    });
   });
 
   it("should reject invalid event details", async () => {

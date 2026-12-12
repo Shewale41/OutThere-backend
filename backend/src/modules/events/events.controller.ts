@@ -1,6 +1,6 @@
 
 import type { RequestHandler } from "express";
-import type { CreateEventInput } from "./events.schema.js";
+import type { CreateEventInput, UpdateEventInput } from "./events.schema.js";
 // import { createEvent as createEventService } from "./events.service.js";
 import type { SearchEventsInput } from "./events.schema.js";
 
@@ -61,7 +61,7 @@ export const searchEvents: RequestHandler = async (
 export const updateEvent: RequestHandler<
   { id: string },
   unknown,
-  CreateEventInput
+  UpdateEventInput
 > = async (req, res, next) => {
   try {
     const event = await updateEventService(req.params.id, req.body);

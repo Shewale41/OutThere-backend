@@ -2,7 +2,7 @@
 import { Router } from "express";
 import { authenticate, authorize } from "../auth/auth.middleware.js";
 import { validate } from "../../shared/middleware/validate.middleware.js";
-import { createEventSchema } from "./events.schema.js";
+import { createEventSchema, updateEventSchema } from "./events.schema.js";
 // import { createEvent } from "./events.controller.js";
 import {
   createEvent,
@@ -37,7 +37,7 @@ router.put(
   "/:id",
   authenticate,
   authorize("ADMIN"),
-  validate(createEventSchema),
+  validate(updateEventSchema),
   updateEvent
 );
 

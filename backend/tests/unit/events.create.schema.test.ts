@@ -19,6 +19,39 @@ describe("Create event schema", () => {
     expect(result.success).toBe(true);
   });
 
+  it("should accept a valid optional image URL", () => {
+    const result = createEventSchema.safeParse({
+      ...validEvent,
+      imageUrl: "https://example.com/event.jpg",
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it("should accept an event without an image URL", () => {
+    const result = createEventSchema.safeParse(validEvent);
+
+    expect(result.success).toBe(true);
+  });
+
+  it("should reject an invalid image URL", () => {
+    const result = createEventSchema.safeParse({
+      ...validEvent,
+      imageUrl: "not-a-url",
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it("should reject unexpected properties", () => {
+    const result = createEventSchema.safeParse({
+      ...validEvent,
+      unexpected: true,
+    });
+
+    expect(result.success).toBe(false);
+  });
+
   it("should reject missing required fields", () => {
     const { name, ...invalidEvent } = validEvent;
 

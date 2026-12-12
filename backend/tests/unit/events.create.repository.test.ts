@@ -58,6 +58,7 @@ describe("Create event repository", () => {
       eventInput.eventDate,
       eventInput.ticketPrice,
       eventInput.totalSeats,
+      null,
     ]);
 
     expect(result).toEqual(createdEvent);
@@ -74,6 +75,39 @@ describe("Create event repository", () => {
 
     expect(query).toContain("available_seats");
     expect(query).toContain("total_seats");
+  });
+
+  it("should insert and return a provided image URL", async () => {
+    const input = { ...eventInput, imageUrl: "https://example.com/event.jpg" };
+    const event = { ...createdEvent, imageUrl: input.imageUrl };
+    poolQueryMock.mockResolvedValueOnce({ rows: [event] });
+
+    const result = await createEvent(input);
+    const [query, values] = poolQueryMock.mock.calls[0];
+
+    expect(query).toContain("image_url");
+    expect(values).toEqual([
+      input.eventCode,
+      input.name,
+      input.venue,
+      input.category,
+      input.eventDate,
+      input.ticketPrice,
+      input.totalSeats,
+      input.imageUrl,
+    ]);
+    expect(result.imageUrl).toBe(input.imageUrl);
+  });
+
+  it("should store NULL when image URL is omitted", async () => {
+    poolQueryMock.mockResolvedValueOnce({
+      rows: [{ ...createdEvent, imageUrl: null }],
+    });
+
+    await createEvent(eventInput);
+
+    const [, values] = poolQueryMock.mock.calls[0];
+    expect(values.at(-1)).toBeNull();
   });
 
   it("should propagate database errors", async () => {
