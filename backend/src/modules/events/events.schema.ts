@@ -51,3 +51,11 @@ export const searchEventsSchema = z
   );
 
 export type SearchEventsInput = z.infer<typeof searchEventsSchema>;
+
+export const addSeatsSchema = z
+  .object({
+    seats: z.number().int().positive(),
+  })
+  .strict();
+
+export type AddSeatsInput = z.infer<typeof addSeatsSchema>;
