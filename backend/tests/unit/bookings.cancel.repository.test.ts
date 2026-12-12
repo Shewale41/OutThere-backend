@@ -189,7 +189,18 @@ describe("cancelBooking repository", () => {
           },
         ],
       })
-      .mockResolvedValueOnce({}); // ROLLBACK
+      .mockResolvedValueOnce({
+  rows: [
+    {
+      id: "booking-1",
+      userId: "user-1",
+      eventId: "event-1",
+      tickets: 2,
+      status: "CONFIRMED",
+    },
+  ],
+}) // Lock booking
+.mockResolvedValueOnce({}); // ROLLBACK
 
     await expect(
       cancelBooking("user-1", "booking-1"),
