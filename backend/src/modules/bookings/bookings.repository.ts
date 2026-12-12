@@ -134,7 +134,7 @@ export async function createBooking(
   }
 }
 
-interface UserBooking extends Booking {
+export interface UserBooking extends Booking {
   eventName: string;
   venue: string;
   eventDate: Date;
