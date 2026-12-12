@@ -54,12 +54,15 @@ describe("GET /api/events", () => {
     ]);
   });
 
-  it("should reject requests without authentication", async () => {
-    const response = await request(app).get("/api/events");
+  it("should allow unauthenticated users to view upcoming events", async () => {
+  const response = await request(app).get("/api/events");
 
-    expect(response.status).toBe(401);
-    expect(getUpcomingEventsMock).not.toHaveBeenCalled();
-  });
+  expect(response.status).toBe(200);
+  expect(response.body.events).toHaveLength(1);
+  expect(response.body.events[0].eventCode).toBe("EVT001");
+  expect(response.body.events[0].imageUrl).toBeNull();
+  expect(getUpcomingEventsMock).toHaveBeenCalledOnce();
+});
 
   it("should return upcoming events for an authenticated user", async () => {
     const response = await request(app)
