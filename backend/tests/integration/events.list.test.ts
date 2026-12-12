@@ -71,6 +71,7 @@ describe("GET /api/events", () => {
     expect(getUpcomingEventsMock).toHaveBeenCalledOnce();
   });
 
+  
   it("should return an empty array when no upcoming events exist", async () => {
     getUpcomingEventsMock.mockResolvedValue([]);
 
