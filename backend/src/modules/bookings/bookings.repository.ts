@@ -133,3 +133,35 @@ export async function createBooking(
     client.release();
   }
 }
+
+interface UserBooking extends Booking {
+  eventName: string;
+  venue: string;
+  eventDate: Date;
+}
+
+export async function getUserBookings(
+  userId: string,
+): Promise<UserBooking[]> {
+  const result = await pool.query<UserBooking>(
+    `SELECT
+       b.id,
+       b.user_id AS "userId",
+       b.event_id AS "eventId",
+       e.name AS "eventName",
+       e.venue,
+       e.event_date AS "eventDate",
+       b.tickets,
+       b.unit_price AS "unitPrice",
+       b.total_price AS "totalPrice",
+       b.status,
+       b.booked_at AS "bookedAt"
+     FROM bookings b
+     JOIN events e ON b.event_id = e.id
+     WHERE b.user_id = $1
+     ORDER BY b.booked_at DESC`,
+    [userId],
+  );
+
+  return result.rows;
+}

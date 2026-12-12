@@ -55,7 +55,7 @@ describe("getUserBookings", () => {
     const sql = queryMock.mock.calls[0][0] as string;
 
     expect(sql).toContain("JOIN events");
-    expect(sql).toContain("event_name");
+    expect(sql).toContain('e.name AS "eventName"');
     expect(sql).toContain("venue");
     expect(sql).toContain("event_date");
   });
