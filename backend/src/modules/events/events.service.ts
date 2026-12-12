@@ -5,6 +5,7 @@ import {
   findUpcomingEvents as findUpcomingEventsRepository,
   searchEvents as searchEventsRepository,
   updateEvent as updateEventRepository,
+  addEventSeats as addEventSeatsRepository,
   deleteEvent as deleteEventRepository,
 } from "./events.repository.js";
 
@@ -12,6 +13,7 @@ import type {
   CreateEventInput,
   SearchEventsInput,
   UpdateEventInput,
+  AddSeatsInput,
 } from "./events.schema.js";
 import { AppError } from "../../shared/errors/app-error.js";
 
@@ -76,6 +78,19 @@ export async function updateEvent(
 
     throw error;
   }
+}
+
+export async function addEventSeats(
+  id: string,
+  input: AddSeatsInput
+) {
+  const event = await addEventSeatsRepository(id, input.seats);
+
+  if (!event) {
+    throw new AppError("Event not found", 404);
+  }
+
+  return event;
 }
 
 export async function deleteEvent(id: string): Promise<void> {

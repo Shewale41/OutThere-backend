@@ -1,6 +1,6 @@
 
 import type { RequestHandler } from "express";
-import type { CreateEventInput, UpdateEventInput } from "./events.schema.js";
+import type { AddSeatsInput, CreateEventInput, UpdateEventInput } from "./events.schema.js";
 // import { createEvent as createEventService } from "./events.service.js";
 import type { SearchEventsInput } from "./events.schema.js";
 
@@ -9,6 +9,7 @@ import {
   getUpcomingEvents as getUpcomingEventsService,
   searchEvents as searchEventsService,
   updateEvent as updateEventService,
+  addEventSeats as addEventSeatsService,
   deleteEvent as deleteEventService,
 } from "./events.service.js";
 
@@ -68,6 +69,23 @@ export const updateEvent: RequestHandler<
 
     res.status(200).json({
       message: "Event updated successfully",
+      event,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const addEventSeats: RequestHandler<
+  { id: string },
+  unknown,
+  AddSeatsInput
+> = async (req, res, next) => {
+  try {
+    const event = await addEventSeatsService(req.params.id, req.body);
+
+    res.status(200).json({
+      message: "Event seats added successfully",
       event,
     });
   } catch (error) {

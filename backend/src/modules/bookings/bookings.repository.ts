@@ -138,6 +138,7 @@ export interface UserBooking extends Booking {
   eventName: string;
   venue: string;
   eventDate: Date;
+  imageUrl: string | null;
 }
 
 export async function getUserBookings(
@@ -151,6 +152,7 @@ export async function getUserBookings(
        e.name AS "eventName",
        e.venue,
        e.event_date AS "eventDate",
+       e.image_url AS "imageUrl",
        b.tickets,
        b.unit_price AS "unitPrice",
        b.total_price AS "totalPrice",
