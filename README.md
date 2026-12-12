@@ -350,7 +350,7 @@ Latest recorded backend test run:
 
 | Test Category | Result |
 |---|---|
-| Total automated tests | 156 passed |
+| Total automated tests | 171 passed |
 | Test files | 33 passed |
 | PostgreSQL concurrency tests | 2 passed |
 | Booking concurrency scenario | 50 simultaneous requests against 10 available tickets |
