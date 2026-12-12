@@ -1,6 +1,7 @@
 import {
   createBooking as createBookingRepository,
   getUserBookings as getUserBookingsRepository,
+  cancelBooking as cancelBookingRepository,
 } from "./bookings.repository.js";
 
 import type { Booking } from "./bookings.repository.js";
@@ -15,4 +16,11 @@ export async function createBooking(
 
 export async function getUserBookings(userId: string) {
   return getUserBookingsRepository(userId);
+}
+
+export async function cancelBooking(
+  userId: string,
+  bookingId: string,
+): Promise<Booking> {
+  return cancelBookingRepository(userId, bookingId);
 }
